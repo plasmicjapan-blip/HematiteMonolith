@@ -1,0 +1,2 @@
+export const makeMapUrl = (lat: number, lon: number, zoom: number, width: number, height: number) =>
+  `http://localhost:5050/api/map/mapimage?lat=${lat}&lon=${lon}&zoom=${zoom}&width=${width}&height=${height}`;

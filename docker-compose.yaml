@@ -1,0 +1,38 @@
+version: "3.9"
+
+services:
+  redis:
+    image: redis:7
+    container_name: redis
+    command: ["redis-server", "--appendonly", "yes"]
+    ports:
+      - "6379:6379"
+    networks:
+      - appnet
+    restart: unless-stopped
+  postgres:
+    image: postgres:16
+    container_name: hematite-postgres
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: hematite
+    ports:
+      - "5432:5432"
+  axum:
+    build: ./axum
+    container_name: axum
+    environment:
+      - DATABASE_URL=postgres://plasmic:plasmic@localhost:5432/plasmic
+      - REDIS_URL=redis://redis:6379
+    ports:
+      - "5050:5050"
+    depends_on:
+      - redis
+    networks:
+      - appnet
+    restart: unless-stopped
+
+networks:
+  appnet:
+    driver: bridge

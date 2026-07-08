@@ -1,0 +1,72 @@
+import { useEffect, useState } from "react";
+
+export default function Home() {
+  const [ready, setReady] = useState(false);
+
+  useEffect(() => {
+    // すでに navitime.geo があるなら即 ready
+    if (window.navitime?.geo?.LatLng) {
+      setReady(true);
+      return;
+    }
+console.log(window.mapscript)
+    // /image を読み込んで NAVITIME の script を注入
+    const script = document.createElement("script");
+    script.src = "http://localhost:5050/api/map/image";
+    script.onload = () => {
+      // navitime.geo が生えるまで待つ
+      const timer = setInterval(() => {
+        if (window.navitime?.geo?.LatLng) {
+          clearInterval(timer);
+          setReady(true);
+        }
+      }, 50);
+    };
+
+    document.head.appendChild(script);
+  }, []);
+
+  useEffect(() => {
+    if (!ready) return;
+
+    const center = new window.navitime.geo.LatLng(32.80310, 130.70780);
+
+    window._map = new window.navitime.geo.Map("map", {
+      center:center,
+      zoom: 15
+    });
+    //  const polyline = new window.navitime.geo.Polyline({
+    //                 // パス(必須)
+    //                 path: [
+    //                     new window.navitime.geo.LatLng(35.691982, 139.771014),
+    //                     new window.navitime.geo.LatLng(35.674311, 139.758945),
+    //                     new window.navitime.geo.LatLng(35.679212, 139.779682)
+    //                 ],
+    //                 fillColor: new window.navitime.geo.Color(1, 0, 0, 0.4), // 塗りつぶし色
+    //                 strokeColor: new window.navitime.geo.Color(1, 0, 0, 1), // 縁線の色
+    //                 strokeWeight: 3, // 線の縁線の太さ(px)
+    //             });
+    //             // (3) 線を地図上に追加
+    //             map.addPolyline(polyline);
+
+    //             // 線を地図から削除
+    //             // こちらのコードで動作を確認する場合は以下の1行をコメントアウトの上ご利用ください
+    //             map.removePolyline(polyline);
+  }, [ready]);
+
+  if (!ready) return <div>Loading map...</div>;
+
+  return (
+    <>
+      <div id="map" style={{ width: "800px", height: "500px" }}></div>
+      <button
+        onClick={() => {
+          const target = new window.navitime.geo.LatLng(35.690485, 139.700475);
+          window._map.moveTo(target, 14);
+        }}
+      >
+        新宿へ moveTo
+      </button>
+    </>
+  );
+}

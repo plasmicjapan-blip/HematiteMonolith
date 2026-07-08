@@ -1,0 +1,89 @@
+import { useEffect, useState } from "react";
+
+export default function WalkingMap() {
+  const [ready, setReady] = useState(false);
+
+  useEffect(() => {
+    // すでに mapscript があるなら即 ready
+    if (window.mapscript?.Map) {
+      setReady(true);
+      return;
+    }
+
+    // /image を読み込んで mapscript を注入
+    const script = document.createElement("script");
+    script.src = "http://localhost:5050/api/map/image";
+    script.onload = () => {
+      const timer = setInterval(() => {
+        if (window.mapscript?.Map) {
+          clearInterval(timer);
+          setReady(true);
+        }
+      }, 50);
+    };
+
+    document.head.appendChild(script);
+  }, []);
+
+useEffect(() => {
+  if (!ready) return;
+
+  const ms = window.mapscript;
+
+  const map = new ms.Map("m2302330", {
+    target: "#map",
+    center: new ms.value.LatLng(35.674311, 139.758945),
+    zoomLevel: 15,
+  });
+
+  window._map = map;
+
+  // ★ 数字の配列だけで OK
+  const coords = [
+    [35.691982, 139.771014],
+    [35.674311, 139.758945],
+    [35.679212, 139.779682],
+  ];
+
+  // ★ LatLng に変換
+  const path = coords.map(([lat, lon]) => new ms.value.LatLng(lat, lon));
+
+  // ★ Polyline
+  const polyline = new ms.object.Polyline({
+    path,
+    strokeColor: new ms.value.Color(0, 0, 1, 1),
+    strokeWeight: 5,
+  });
+
+  map.addPolyline(polyline);
+
+  // ★ Polygon も同じ
+  const polygon = new ms.object.Polygon({
+    paths: path,
+    fillColor: new ms.value.Color(1, 0, 0, 0.4),
+    strokeColor: new ms.value.Color(1, 0, 0, 1),
+  });
+
+  map.addPolygon(polygon);
+}, [ready]);
+
+
+  if (!ready) return <div>Loading map...</div>;
+
+  return (
+    <>
+      <div id="map" style={{ width: "800px", height: "500px" }}></div>
+      <button
+        onClick={() => {
+          const target = new window.mapscript.value.LatLng(
+            35.690485,
+            139.700475
+          );
+          window._map.moveTo(target, 14);
+        }}
+      >
+        新宿へ moveTo
+      </button>
+    </>
+  );
+}

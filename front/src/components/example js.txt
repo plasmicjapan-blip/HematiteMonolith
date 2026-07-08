@@ -1,0 +1,23 @@
+{
+  "formId": "form_001",
+  "fields": [
+    {
+      "name": "companyName",
+      "label": "会社名",
+      "type": "text", // ← これがパラメータ
+      "required": true
+    },
+    {
+      "name": "logo",
+      "label": "ロゴ",
+      "type": "image", // ← これがパラメータ
+      "required": false
+    },
+    {
+      "name": "employees",
+      "label": "従業員一覧",
+      "type": "list", // ← これがパラメータ
+      "required": false
+    }
+  ]
+}
