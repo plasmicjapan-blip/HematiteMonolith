@@ -1,0 +1,90 @@
+use axum::{Json, extract::State};
+use serde::{Deserialize, Serialize};
+use serde_json::json;
+use sqlx::PgPool;
+
+#[derive(Deserialize)]
+pub struct NewSalesNote {
+    pub user_id: i32,
+    pub title: String,
+    pub content: String,
+    pub customer_id: Option<i32>,
+    pub project_id: Option<i32>,
+    pub next_action: Option<String>,
+}
+
+#[derive(Serialize)]
+pub struct Note {
+    pub id: i32,
+    pub user_id: i32,
+    pub title: String,
+    pub content: String,
+    pub customer_id: Option<i32>,
+    pub project_id: Option<i32>,
+    pub next_action: Option<String>,
+}
+
+
+pub async fn create_note(
+    State(pool): State<PgPool>,
+    Json(payload): Json<NewSalesNote>,
+) -> Json<serde_json::Value> {
+    let result = sqlx::query!(
+        r#"
+        INSERT INTO sales_notes
+            (user_id, title, content, customer_id, project_id, next_action)
+        VALUES ($1, $2, $3, $4, $5, $6)
+        RETURNING id, created_at
+        "#,
+        payload.user_id,
+        payload.title,
+        payload.content,
+        payload.customer_id,
+        payload.project_id,
+        payload.next_action
+    )
+    .fetch_one(&pool)
+    .await
+    .expect("Failed to insert sales note");
+   
+Json(json!({
+    "id": result.id,
+    "user_id": payload.user_id,
+    "title": payload.title,
+    "content": payload.content,
+    "customer_id": payload.customer_id,
+    "project_id": payload.project_id,
+    "next_action": payload.next_action,
+    "created_at": result.created_at.to_string()
+}))
+
+
+}
+
+pub async fn get_notes(State(pool): State<PgPool>) -> Json<Vec<Note>> {
+    let rows = sqlx::query!(
+        r#"
+        SELECT id, user_id, title, content, customer_id, project_id, next_action
+        FROM sales_notes
+        ORDER BY id DESC
+        "#
+    )
+    .fetch_all(&pool)
+    .await
+    .unwrap();
+
+    let notes = rows
+        .into_iter()
+        .map(|r| Note {
+            id: r.id,
+            user_id: r.user_id,
+            title: r.title,
+            content: r.content,
+            customer_id: r.customer_id,
+            project_id: r.project_id,
+            next_action: r.next_action,
+        })
+        .collect();
+
+    Json(notes)
+}
