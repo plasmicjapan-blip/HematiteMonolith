@@ -2,6 +2,8 @@ use axum::{Json, extract::State};
 use serde::{Deserialize, Serialize};
 use serde_json::json;
 use sqlx::PgPool;
+use sqlx::Row;
+use sqlx::types::chrono::NaiveDateTime;
 
 #[derive(Deserialize)]
 pub struct NewSalesNote {
@@ -24,7 +26,6 @@ pub struct Note {
     pub next_action: Option<String>,
 }
 
-
 pub async fn create_note(
     State(pool): State<PgPool>,
     Json(payload): Json<NewSalesNote>,
@@ -37,27 +38,31 @@ pub async fn create_note(
         RETURNING id, created_at
         "#
     )
-    .bind(payload.user_id)
-    .bind(payload.title)
-    .bind(payload.content)
-    .bind(payload.customer_id)
-    .bind(payload.project_id)
-    .bind(payload.next_action)
-    .fetch_one(&pool)
-    .await
-    .expect("Failed to insert sales note");
+        .bind(payload.user_id)
+        .bind(payload.title.clone())
+        .bind(payload.content.clone())
+        .bind(payload.customer_id)
+        .bind(payload.project_id)
+        .bind(payload.next_action.clone())
+        .fetch_one(&pool)
+        .await
+        .expect("Failed to insert sales note");
+
+    let id: i32 = row.get("id");
+    let created_at: NaiveDateTime = row.get("created_at");
 
     Json(json!({
-        "id": row.get::<i32, _>("id"),
+        "id": id,
         "user_id": payload.user_id,
         "title": payload.title,
         "content": payload.content,
         "customer_id": payload.customer_id,
         "project_id": payload.project_id,
         "next_action": payload.next_action,
-        "created_at": row.get::<chrono::NaiveDateTime, _>("created_at").to_string()
+        "created_at": created_at.to_string()
     }))
 }
+
 
 pub async fn get_notes(State(pool): State<PgPool>) -> Json<Vec<Note>> {
     let rows = sqlx::query(
@@ -67,9 +72,9 @@ pub async fn get_notes(State(pool): State<PgPool>) -> Json<Vec<Note>> {
         ORDER BY id DESC
         "#
     )
-    .fetch_all(&pool)
-    .await
-    .unwrap();
+        .fetch_all(&pool)
+        .await
+        .unwrap();
 
     let notes = rows
         .into_iter()
@@ -86,4 +91,3 @@ pub async fn get_notes(State(pool): State<PgPool>) -> Json<Vec<Note>> {
 
     Json(notes)
 }
-
