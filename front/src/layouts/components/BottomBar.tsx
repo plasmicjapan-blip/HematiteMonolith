@@ -10,7 +10,7 @@ export default function BottomBar() {
 
   useEffect(() => {
     const base = import.meta.env.VITE_API_ORIGIN;
-    const wsUrl = base.replace("http", "ws") + "/chat";
+    const wsUrl = base.replace("http", "ws") + "/api/chat/ws";
 
     const ws = new WebSocket(wsUrl);
 

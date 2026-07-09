@@ -20,7 +20,10 @@ export default function MiniChatBox({ onClose }: MiniChatBoxProps) {
 
   // WebSocket 接続
   useEffect(() => {
-    const ws = new WebSocket("ws://localhost:5050/chat");
+    const base = import.meta.env.VITE_API_ORIGIN;
+    const wsUrl = base.replace("http", "ws") + "/api/chat/ws";
+
+    const ws = new WebSocket(wsUrl);
     wsRef.current = ws;
 
     ws.onmessage = (event) => {

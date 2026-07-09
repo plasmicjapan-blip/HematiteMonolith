@@ -2,8 +2,11 @@ import { TopBarLayout } from "../../Styles/layout";
 import { useState, useEffect } from "react";
 import LogoutButton from "../../components/component/LogoutButton";
 import LoginButton from "../../components/component/LoginButton";
-
-export default function TopBar({ name }: { name: string | null }) {
+import type { User } from "../../types/User";
+type TopBarProps = {
+  user: User | null;
+};
+export default function TopBar({ user }: TopBarProps) {
   const [time, setTime] = useState(new Date());
 
   useEffect(() => {
@@ -18,9 +21,9 @@ export default function TopBar({ name }: { name: string | null }) {
   <div className="right" style={{ display: "flex", gap: "20px", alignItems: "center" }}>
     <span>{time.toLocaleTimeString()}</span>
 
-    {name ? (
+    {user ? (
       <>
-        <span>ようこそ {name} さん</span>
+        <span>ようこそ {user?.user.name} さん</span>
         <LogoutButton />
       </>
     ) : (

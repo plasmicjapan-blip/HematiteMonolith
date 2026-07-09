@@ -5,8 +5,9 @@ pub mod reports;
 pub mod routes;
 pub mod sites;
 pub mod tasks;
+use sqlx::PgPool;
 
-pub fn routes() -> Router {
+pub fn routes() -> Router<PgPool> {
     Router::new()
         .route("/photos", get(photos::get_photos))
         .route("/reports", get(reports::get_reports))

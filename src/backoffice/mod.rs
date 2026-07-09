@@ -6,8 +6,9 @@ pub mod billing;
 pub mod contracts;
 pub mod customers;
 pub mod payroll;
+use sqlx::PgPool;
 
-pub fn routes() -> Router {
+pub fn routes() -> Router<PgPool> {
     Router::new()
         .route("/accounting", get(accounting::get_accounting))
         .route("/attendance", get(attendance::get_attendance))

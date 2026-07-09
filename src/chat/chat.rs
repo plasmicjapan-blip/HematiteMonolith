@@ -1,18 +1,30 @@
-use axum::{routing::post, Json, Router};
-use serde::{Deserialize, Serialize};
+use axum::{
+    extract::ws::{WebSocketUpgrade, Message},
+    response::IntoResponse,
+    Router,
+    routing::get,
+};
+use sqlx::PgPool;
 
-#[derive(Deserialize)]
-pub struct ChatRequest {
-    pub text: String,
+pub fn routes() -> Router<PgPool> {
+    Router::new()
+        .route("/ws", get(ws_handler))
 }
 
-#[derive(Serialize)]
-pub struct ChatResponse {
-    pub text: String,
+pub async fn ws_handler(ws: WebSocketUpgrade) -> impl IntoResponse {
+    ws.on_upgrade(handle_socket)
 }
 
-pub async fn chat_handler(Json(req): Json<ChatRequest>) -> Json<ChatResponse> {
-    Json(ChatResponse {
-        text: format!("ダミー応答: 「{}」を受け取ったよ", req.text),
-    })
+async fn handle_socket(mut socket: axum::extract::ws::WebSocket) {
+    while let Some(Ok(msg)) = socket.recv().await {
+        match msg {
+            Message::Text(text) => {
+                let _ = socket.send(Message::Text(format!("echo: {}", text))).await;
+            }
+            Message::Binary(bin) => {
+                let _ = socket.send(Message::Binary(bin)).await;
+            }
+            _ => {}
+        }
+    }
 }

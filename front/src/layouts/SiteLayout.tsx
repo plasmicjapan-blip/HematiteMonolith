@@ -6,6 +6,7 @@ import TopBar from "./components/TopBar";
 import Sidebar from "./components/Sidebar";
 import BottomBar from "./components/BottomBar"; 
 import NotificationToast from "../components/component/NotificationToast";
+
 export default function SiteLayout() {
   const { user, login } = useAuthStore();
   const [toast, setToast] = useState(null);
@@ -20,7 +21,10 @@ export default function SiteLayout() {
   }, []);
 
   useEffect(() => {
-    const ws = new WebSocket("ws://localhost:5050/notify");
+    const base = import.meta.env.VITE_API_ORIGIN;
+    const wsUrl = base.replace("http", "ws") + "/api/notify/ws";
+
+    const ws = new WebSocket(wsUrl);
 
     ws.onmessage = (event) => {
       const data = JSON.parse(event.data);
@@ -40,12 +44,12 @@ export default function SiteLayout() {
         />
       )}
 
-      <TopBar name={user?.name}/> 
+      <TopBar user={user}/> 
 
       <MainArea>
         <Sidebar/>
         <Content>
-          <Outlet context={{ name: user?.name || null }} />
+          <Outlet context={{ name: user || null }} />
         </Content>
       </MainArea>
 

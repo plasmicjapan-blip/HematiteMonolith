@@ -8,8 +8,9 @@ pub mod customers;
 pub mod daily_report;
 pub mod sales;
 pub mod stock;
+use sqlx::PgPool;
 
-pub fn routes() -> Router {
+pub fn routes() -> Router<PgPool> {
     Router::new()
         .route("/billing", get(billing::get_billing))
         .route("/booking", get(booking::get_booking))

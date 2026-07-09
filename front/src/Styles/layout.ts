@@ -37,20 +37,24 @@ export const MainArea = styled.div`
    overflow: hidden;
 `;
 
-export const NavLink = styled.div`
+export const NavLink = styled.div.withConfig({
+  shouldForwardProp: (prop) => prop !== "active"
+})<{ active?: boolean }>`
+  padding: 8px 12px;
+  border-radius: 6px;
+
+  background: ${({ active }) =>
+    active ? "rgba(0, 150, 255, 0.25)" : "transparent"};
+  color: ${({ active }) => (active ? "#00aaff" : "#0cb8fc")};
+  font-weight: ${({ active }) => (active ? "bold" : "normal")};
+
   a {
-    color: #0c66f7;
+    color: inherit;
     text-decoration: none;
-    font-size: 16px;
-    padding: 8px 12px;
-    display: block;
-    border-radius: 6px;
-    transition: 0.2s;
   }
 
-  a:hover {
-    background: rgba(189, 189, 189, 0.69);
-    color: #0b80ee;
+  &:hover {
+    background: rgba(0, 150, 255, 0.15);
   }
 `;
 

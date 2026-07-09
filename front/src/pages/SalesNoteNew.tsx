@@ -1,5 +1,9 @@
 import { useState, useEffect } from "react";
 import { Container, SectionTitle, Card, CardItem } from "../Styles/layout";
+import { useAuthStore } from "../store/auth";
+import type { User } from "../types/User";
+
+
 
 export default function SalesNoteNew() {
   type Customer = {
@@ -50,14 +54,43 @@ type SalesNoteForm = {
     setForm({ ...form, [e.target.name]: e.target.value });
   };
 
-  const save = () => {
+
+
+const user = useAuthStore<User | null>((s) => s.user);
+
+  const save = async () => {
     if (!form.title || !form.content) {
       alert("タイトルと内容は必須です");
       return;
     }
+    console.log("payload:", {
+  user_id: user?.user._id,
+  title: form.title,
+  content: form.content,
+  customer_id: form.customerId ? Number(form.customerId) : null,
+  project_id: form.projectId ? Number(form.projectId) : null,
+  next_action: form.nextAction || null,
+});
 
-    alert("営業メモを保存しました（API接続予定）");
+    const res = await fetch(import.meta.env.VITE_API_ORIGIN + "/api/sales/notes", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        user_id:1,
+        title: form.title,
+        content: form.content,
+        customer_id: form.customerId ? Number(form.customerId) : null,
+        project_id: form.projectId ? Number(form.projectId) : null,
+        next_action: form.nextAction || null,
+      }),
+    });
+
+    const data = await res.json();
+    console.log("saved:", data);
+
+    alert("営業メモを保存しました！");
   };
+
 
   return (
     <Container style={{ padding: 16 }}>
