@@ -10,7 +10,6 @@ import NotificationToast from "../components/component/NotificationToast";
 export default function SiteLayout() {
   const { user, login } = useAuthStore();
   const [toast, setToast] = useState(null);
-
   useEffect(() => {
     const storedUser = localStorage.getItem("me");
     const storedToken = localStorage.getItem("token");
