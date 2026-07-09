@@ -20,7 +20,8 @@ use crate::{
 
 use sqlx::PgPool;
 
-pub fn create_app(dist: String) -> Router<PgPool> {
+pub fn create_app() -> Router<PgPool> {
+    let dist = "front/dist".to_string();
     let cors = CorsLayer::new()
         .allow_origin(Any)
         .allow_methods(Any)

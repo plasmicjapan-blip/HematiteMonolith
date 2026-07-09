@@ -22,13 +22,12 @@ async fn main() {
     tracing::info!("Hematite starting...");
 
     let pg_url = env::var("DATABASE_URL").unwrap();
-    let dist = env::var("FRONT_DIST").unwrap();
     let port = env::var("PORT").unwrap_or("5050".to_string());
 
     let pool: PgPool = db::create_pool(&pg_url).await;
     tracing::info!("Connected to PostgreSQL");
 
-    let app = router::create_app(dist).with_state(pool);
+    let app = router::create_app().with_state(pool);
 
     let listener = tokio::net::TcpListener::bind(format!("0.0.0.0:{}", port))
         .await
