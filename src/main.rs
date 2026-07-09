@@ -15,6 +15,8 @@ use std::env;
 #[tokio::main]
 async fn main() {
     dotenv().ok();
+    println!("DATABASE_URL = {:?}", std::env::var("DATABASE_URL"));
+
     tracing_subscriber::fmt::init();
 
     tracing::info!("Hematite starting...");
