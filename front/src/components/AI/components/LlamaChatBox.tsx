@@ -15,7 +15,7 @@ export default function LlamaChatBox() {
 
     setMessages((prev) => [...prev, { role: "user", text: input }]);
 
-    const res = await fetch("http://localhost:5050/ai/llama/ask-llama", {
+    const res = await fetch("http://localhost:5050/api/ai/llama/ask-llama", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ prompt: input }),

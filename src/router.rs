@@ -3,42 +3,20 @@ use axum::{
     routing::get,
     response::Html,
 };
-use tower_http::{
-    cors::{CorsLayer, Any},
-    services::ServeDir,
-};
-use axum::routing::get_service;
-
-use crate::{
-    auth,
-    chat,
-    sales,
-    service,
-    transport,
-    backoffice,
-};
-
+use tower_http::cors::{CorsLayer, Any};
+use tower_http::services::ServeDir;
+use crate::{auth, chat, sales, service, transport, backoffice, ai};
 use sqlx::PgPool;
 
+pub async fn spa_fallback() -> Html<String> {
+    Html(std::fs::read_to_string("front/dist/index.html").unwrap())
+}
+
 pub fn create_app() -> Router<PgPool> {
-    let dist = "front/dist".to_string();
     let cors = CorsLayer::new()
         .allow_origin(Any)
         .allow_methods(Any)
         .allow_headers(Any);
-
-    let static_files = get_service(ServeDir::new(dist.clone()))
-        .handle_error(|e| async move {
-            (
-                axum::http::StatusCode::INTERNAL_SERVER_ERROR,
-                format!("Unhandled internal error: {}", e),
-            )
-        });
-
-    let spa_fallback = move || async move {
-        let index_path = format!("{}/index.html", dist);
-        Html(std::fs::read_to_string(index_path).unwrap())
-    };
 
     Router::<PgPool>::new()
         .nest("/api/auth", auth::routes())
@@ -47,8 +25,11 @@ pub fn create_app() -> Router<PgPool> {
         .nest("/api/service", service::routes())
         .nest("/api/transport", transport::routes())
         .nest("/api/backoffice", backoffice::routes())
+        .nest("/api/ai", ai::ai::routes())
         .layer(cors)
-        .nest_service("/app", static_files)
+        .nest_service("/assets", ServeDir::new("front/dist/assets"))
+        .route("/app", get(spa_fallback))
+        .route("/app/*path", get(spa_fallback))
         .fallback(get(spa_fallback))
         .route("/", get(|| async {
             Html(

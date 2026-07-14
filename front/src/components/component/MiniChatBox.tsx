@@ -4,7 +4,9 @@ import type { CSSProperties } from "react";
 type ChatMessage = {
   role: string;
   text: string;
+  [key: string]: any;
 };
+
 
 type MiniChatBoxProps = {
   onClose: () => void;
@@ -14,27 +16,30 @@ type MiniChatBoxProps = {
 export default function MiniChatBox({ onClose }: MiniChatBoxProps) {
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [input, setInput] = useState("");
+  const [target, setTarget] = useState("ai");
 
   const wsRef = useRef<WebSocket | null>(null);
   const boxRef = useRef<HTMLDivElement | null>(null);
 
-  // WebSocket 接続
   useEffect(() => {
-    const base = import.meta.env.VITE_API_ORIGIN;
-    const wsUrl = base.replace("http", "ws") + "/api/chat/ws";
+    const wsUrl = `${import.meta.env.VITE_API_ORIGIN.replace("http", "ws")}/api/chat/ws`;
 
     const ws = new WebSocket(wsUrl);
     wsRef.current = ws;
 
     ws.onmessage = (event) => {
-      const msg: ChatMessage = JSON.parse(event.data);
-      setMessages((prev) => [...prev, msg]);
+      try {
+        const parsed = JSON.parse(event.data);
+        setMessages((prev) => [...prev, parsed]);
+      } catch {
+        setMessages((prev) => [...prev, { role: "ai", text: event.data }]);
+      }
     };
+
 
     return () => ws.close();
   }, []);
 
-  // 外側クリックで閉じる
   useEffect(() => {
     const handleClickOutside = (e: MouseEvent) => {
       if (boxRef.current && !boxRef.current.contains(e.target as Node)) {
@@ -49,7 +54,7 @@ export default function MiniChatBox({ onClose }: MiniChatBoxProps) {
   const sendMessage = () => {
     if (!input.trim()) return;
 
-    const msg: ChatMessage = { role: "user", text: input };
+    const msg = { role: "user", text: input, target };
     setMessages((prev) => [...prev, msg]);
 
     wsRef.current?.send(JSON.stringify(msg));
@@ -87,6 +92,12 @@ export default function MiniChatBox({ onClose }: MiniChatBoxProps) {
         />
         <button style={buttonStyle} onClick={sendMessage}>送信</button>
       </div>
+      <select value={target} onChange={(e) => setTarget(e.target.value)}>
+        <option value="ai">AI</option>
+        <option value="leader">リーダー</option>
+        <option value="admin">管理者</option>
+      </select>
+
     </div>
   );
 }
