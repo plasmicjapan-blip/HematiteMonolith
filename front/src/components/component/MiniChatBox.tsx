@@ -22,7 +22,19 @@ export default function MiniChatBox({ onClose }: MiniChatBoxProps) {
   const boxRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
+    const history = await fetch(`/api/chat/history/${sessionId}`).then(r => r.json());
+
     const wsUrl = `${import.meta.env.VITE_API_ORIGIN.replace("http", "ws")}/api/chat/ws`;
+    const sessionId = localStorage.getItem("session_id")
+        ?? crypto.randomUUID();
+    localStorage.setItem("session_id", sessionId);
+    await fetch("/api/chat/infer", {
+      method: "POST",
+      body: JSON.stringify({
+        session_id: sessionId,
+        prompt: message
+      })
+    });
 
     const ws = new WebSocket(wsUrl);
     wsRef.current = ws;
