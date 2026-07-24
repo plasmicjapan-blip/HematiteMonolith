@@ -7,10 +7,8 @@ type ChatMessage = {
   [key: string]: any;
 };
 
-
 type MiniChatBoxProps = {
   onClose: () => void;
-  messages: ChatMessage[];
 };
 
 export default function MiniChatBox({ onClose }: MiniChatBoxProps) {
@@ -21,37 +19,56 @@ export default function MiniChatBox({ onClose }: MiniChatBoxProps) {
   const wsRef = useRef<WebSocket | null>(null);
   const boxRef = useRef<HTMLDivElement | null>(null);
 
+  // -----------------------------
+  // 初期化 useEffect（async OK）
+  // -----------------------------
   useEffect(() => {
-    const history = await fetch(`/api/chat/history/${sessionId}`).then(r => r.json());
+    (async () => {
+      // sessionId を先に取得
+      const sessionId =
+          localStorage.getItem("session_id") ?? crypto.randomUUID();
+      localStorage.setItem("session_id", sessionId);
 
-    const wsUrl = `${import.meta.env.VITE_API_ORIGIN.replace("http", "ws")}/api/chat/ws`;
-    const sessionId = localStorage.getItem("session_id")
-        ?? crypto.randomUUID();
-    localStorage.setItem("session_id", sessionId);
-    await fetch("/api/chat/infer", {
-      method: "POST",
-      body: JSON.stringify({
-        session_id: sessionId,
-        prompt: message
-      })
-    });
+      // チャット履歴取得
+      const history = await fetch(`/api/chat/history/${sessionId}`).then((r) =>
+          r.json()
+      );
+      setMessages(history);
 
-    const ws = new WebSocket(wsUrl);
-    wsRef.current = ws;
+      // 初回推論（空のメッセージを送る場合）
+      await fetch("/api/chat/infer", {
+        method: "POST",
+        body: JSON.stringify({
+          session_id: sessionId,
+          prompt: "", // ← message は存在しないので空にする
+        }),
+      });
 
-    ws.onmessage = (event) => {
-      try {
-        const parsed = JSON.parse(event.data);
-        setMessages((prev) => [...prev, parsed]);
-      } catch {
-        setMessages((prev) => [...prev, { role: "ai", text: event.data }]);
-      }
-    };
+      // WebSocket 接続
+      const wsUrl = `${import.meta.env.VITE_API_ORIGIN.replace(
+          "http",
+          "ws"
+      )}/api/chat/ws`;
 
+      const ws = new WebSocket(wsUrl);
+      wsRef.current = ws;
 
-    return () => ws.close();
+      ws.onmessage = (event) => {
+        try {
+          const parsed = JSON.parse(event.data);
+          setMessages((prev) => [...prev, parsed]);
+        } catch {
+          setMessages((prev) => [...prev, { role: "ai", text: event.data }]);
+        }
+      };
+    })();
+
+    return () => wsRef.current?.close();
   }, []);
 
+  // -----------------------------
+  // 外側クリックで閉じる
+  // -----------------------------
   useEffect(() => {
     const handleClickOutside = (e: MouseEvent) => {
       if (boxRef.current && !boxRef.current.contains(e.target as Node)) {
@@ -60,9 +77,13 @@ export default function MiniChatBox({ onClose }: MiniChatBoxProps) {
     };
 
     document.addEventListener("mousedown", handleClickOutside);
-    return () => document.removeEventListener("mousedown", handleClickOutside);
+    return () =>
+        document.removeEventListener("mousedown", handleClickOutside);
   }, [onClose]);
 
+  // -----------------------------
+  // メッセージ送信
+  // -----------------------------
   const sendMessage = () => {
     if (!input.trim()) return;
 
@@ -74,43 +95,47 @@ export default function MiniChatBox({ onClose }: MiniChatBoxProps) {
   };
 
   return (
-    <div ref={boxRef} style={containerStyle}>
-      <div style={headerStyle}>
-        <span>Chat</span>
-        <button style={closeBtnStyle} onClick={onClose}>×</button>
-      </div>
+      <div ref={boxRef} style={containerStyle}>
+        <div style={headerStyle}>
+          <span>Chat</span>
+          <button style={closeBtnStyle} onClick={onClose}>
+            ×
+          </button>
+        </div>
 
-      <div style={chatWindowStyle}>
-        {messages.map((msg, i) => (
-          <div
-            key={i}
-            style={{
-              ...messageStyle,
-              alignSelf: msg.role === "user" ? "flex-end" : "flex-start",
-              background: msg.role === "user" ? "#d1e7ff" : "#e8e8e8",
-            }}
-          >
-            {msg.text}
-          </div>
-        ))}
-      </div>
+        <div style={chatWindowStyle}>
+          {messages.map((msg, i) => (
+              <div
+                  key={i}
+                  style={{
+                    ...messageStyle,
+                    alignSelf: msg.role === "user" ? "flex-end" : "flex-start",
+                    background: msg.role === "user" ? "#d1e7ff" : "#e8e8e8",
+                  }}
+              >
+                {msg.text}
+              </div>
+          ))}
+        </div>
 
-      <div style={inputAreaStyle}>
-        <input
-          style={inputStyle}
-          value={input}
-          onChange={(e) => setInput(e.target.value)}
-          placeholder="メッセージを入力..."
-        />
-        <button style={buttonStyle} onClick={sendMessage}>送信</button>
-      </div>
-      <select value={target} onChange={(e) => setTarget(e.target.value)}>
-        <option value="ai">AI</option>
-        <option value="leader">リーダー</option>
-        <option value="admin">管理者</option>
-      </select>
+        <div style={inputAreaStyle}>
+          <input
+              style={inputStyle}
+              value={input}
+              onChange={(e) => setInput(e.target.value)}
+              placeholder="メッセージを入力..."
+          />
+          <button style={buttonStyle} onClick={sendMessage}>
+            送信
+          </button>
+        </div>
 
-    </div>
+        <select value={target} onChange={(e) => setTarget(e.target.value)}>
+          <option value="ai">AI</option>
+          <option value="leader">リーダー</option>
+          <option value="admin">管理者</option>
+        </select>
+      </div>
   );
 }
 

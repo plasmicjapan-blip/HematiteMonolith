@@ -5,7 +5,6 @@ import MiniChatBox from "../../components/component/MiniChatBox";
 export default function BottomBar() {
   const [openChat, setOpenChat] = useState(false);
   const [unreadCount, setUnreadCount] = useState(0);
-  const [messages, setMessages] = useState<any[]>([]);
 
 
   useEffect(() => {
@@ -14,14 +13,12 @@ export default function BottomBar() {
 
     const ws = new WebSocket(wsUrl);
 
-    ws.onmessage = (event) => {
-      const msg = JSON.parse(event.data);
+    ws.onmessage = () => {
 
       if (!openChat) {
         setUnreadCount((prev) => prev + 1);
       }
 
-      setMessages((prev) => [...prev, msg]);
     };
 
     return () => ws.close();
@@ -62,7 +59,7 @@ export default function BottomBar() {
       </BottomButtonGroup>
 
       {openChat && (
-        <MiniChatBox onClose={() => setOpenChat(false)} messages={messages} />
+        <MiniChatBox onClose={() => setOpenChat(false)} />
       )}
     </BottomBarLayout>
   );

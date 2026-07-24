@@ -75,6 +75,7 @@ import OfficeAttendanceDetail from "./pages/OfficeAttendanceDetail";
 import OfficeAttendanceEdit from "./pages/OfficeAttendanceEdit";
 import SalesQuoteNew from "./pages/SalesQuoteNew";
 import NewSalesProject from "./pages/NewSalesProject";
+import {WhisperStream} from "./components/WhisperStream.tsx";
  const router = createBrowserRouter([
   { path: "/login", element: <Login /> },
   { path: "/sigunup", element: <SignUp /> },
@@ -155,6 +156,7 @@ import NewSalesProject from "./pages/NewSalesProject";
       { path: "office/attendance/new", element: <OfficeAttendanceNew /> },
       { path: "office/attendance/:id", element: <OfficeAttendanceDetail /> },
       { path: "office/attendance/:id/edit", element: <OfficeAttendanceEdit /> },
+      { path: "whisper", element: <WhisperStream /> },
     ],
   },
 

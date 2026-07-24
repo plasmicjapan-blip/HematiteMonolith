@@ -25,7 +25,7 @@ export default function NewSalesProject() {
     //   headers: { "Content-Type": "application/json" },
     //   body: JSON.stringify(payload),
     // }).then(() => {
-    //   window.location.href = "/app/sales/projects";
+    //   window.location.href = "/assets/sales/projects";
     // });
   };
 
