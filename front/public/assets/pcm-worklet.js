@@ -1,14 +1,35 @@
 class PCMProcessor extends AudioWorkletProcessor {
-    process(inputs) {
-        const input = inputs[0][0];
-        if (!input) return true;
+    constructor() {
+        super();
+        this.recording = true;
+        this.gain = 3.0; // 音量増幅
 
-        const pcm = new Int16Array(input.length);
-        for (let i = 0; i < input.length; i++) {
-            pcm[i] = Math.max(-1, Math.min(1, input[i])) * 0x7fff;
+        this.port.onmessage = (event) => {
+            if (event.data.type === "stop") {
+                this.recording = false;
+            }
+        };
+    }
+
+    process(inputs) {
+        if (!this.recording) return false;
+
+        const input = inputs[0]?.[0];
+
+        // ★ 空フレームは絶対に送らない（壊れる原因）
+        if (!input || input.length === 0) {
+            return true;
         }
 
-        this.port.postMessage(pcm.buffer);
+        // ★ 音量増幅
+        const amplified = new Float32Array(input.length);
+        for (let i = 0; i < input.length; i++) {
+            amplified[i] = input[i] * this.gain;
+        }
+
+        // ★ 正常な PCM を送る
+        this.port.postMessage(amplified);
+
         return true;
     }
 }

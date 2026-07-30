@@ -8,7 +8,7 @@ axum = { version = "0.7", features = ["ws","multipart"] }
 tokio = { version = "1", features = ["full"] }
 
 tower-http = { version = "0.7", features = ["cors", "fs"] }
-
+vosk = "0.3"
 # MongoDB（必要ならコメントアウト）
 mongodb = "2.8"
 
@@ -33,3 +33,4 @@ chrono = { version = "0.4", features = ["serde"] }
 ai = "0.5.1"
 reqwest = { version = "0.13.4", features = ["json"] }
 whisper-rs = "0.10"
+anyhow = "1.0.104"

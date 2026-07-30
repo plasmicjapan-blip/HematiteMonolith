@@ -8,14 +8,15 @@ mod sales;
 mod service;
 mod transport;
 mod backoffice;
-mod whisper;
 mod notify;
+mod vosk;
+
+mod handlers;
 use dotenvy::dotenv;
 use sqlx::PgPool;
 use std::env;
+use std::sync::{Arc, Mutex};
 use crate::chat::chat::AppConfig;
-use whisper_rs::WhisperContext;
-use crate::whisper::realtime::WhisperShared;
 
 #[tokio::main]
 async fn main() {
@@ -35,15 +36,8 @@ async fn main() {
     let pool: PgPool = db::create_pool(&pg_url).await;
     tracing::info!("Connected to PostgreSQL");
 
-    let whisper_ctx = WhisperContext::new("models/ggml-tiny.en-q5_1.bin")
-        .expect("Failed to load Whisper model");
-
-    let whisper_shared = WhisperShared {
-        ctx: std::sync::Arc::new(whisper_ctx),
-    };
 
     let app = router::create_app(cfg)
-        .layer(axum::Extension(whisper_shared))
         .with_state(pool);
 
     let listener = tokio::net::TcpListener::bind(format!("0.0.0.0:{}", port))
