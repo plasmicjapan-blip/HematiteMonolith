@@ -58,7 +58,7 @@ export const WhisperUpload = () => {
 
     const start = useCallback(async () => {
         if (!audioCtxRef.current) {
-            audioCtxRef.current = new AudioContext();
+            audioCtxRef.current = new AudioContext({ sampleRate: 16000 });
         }
 
         const audioCtx = audioCtxRef.current;
@@ -141,7 +141,7 @@ export const WhisperUpload = () => {
         const form = new FormData();
         form.append("file", wavBlob, "audio.wav");
         const res = await fetch(
-            `${import.meta.env.VITE_API_ORIGIN}/api/whisper/audio`,
+            `${import.meta.env.VITE_API_ORIGIN}/api/vosk/audio`,
             {
                 method: "POST",
                 body: form,

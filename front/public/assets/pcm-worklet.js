@@ -2,7 +2,7 @@ class PCMProcessor extends AudioWorkletProcessor {
     constructor() {
         super();
         this.recording = true;
-        this.gain = 3.0; // 音量増幅
+        this.gain = 20.0; // 音量増幅
 
         this.port.onmessage = (event) => {
             if (event.data.type === "stop") {
