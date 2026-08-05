@@ -1,9 +1,8 @@
 pub mod chat;
 
 use axum::Router;
-use sqlx::PgPool;
 use crate::chat::chat::AppConfig;
 
-pub fn routes(cfg:AppConfig) -> Router<PgPool> {
+pub fn routes(cfg:AppConfig) -> Router {
     chat::routes(cfg)
 }

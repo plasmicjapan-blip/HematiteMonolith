@@ -1,12 +1,14 @@
-use axum::{Json, Router, routing::post, extract::{State, Path}};
-use axum::routing::get;
+use axum::{
+    Json, Router,
+    routing::{post, get},
+    extract::Path,
+};
 use reqwest::Client;
 use serde_json::json;
-use sqlx::PgPool;
 use uuid::Uuid;
+use crate::db::DB_POOL;
 
 pub async fn call_ai(
-    State(pool): State<PgPool>,
     Json(payload): Json<serde_json::Value>
 ) -> Json<serde_json::Value> {
 
@@ -14,6 +16,7 @@ pub async fn call_ai(
     let session_id = Uuid::parse_str(payload["session_id"].as_str().unwrap()).unwrap();
     let user_prompt = payload["prompt"].as_str().unwrap_or("");
 
+    // user message を DB に保存
     sqlx::query!(
         r#"
         INSERT INTO chat_messages (session_id, role, content)
@@ -23,16 +26,17 @@ pub async fn call_ai(
         "user",
         user_prompt
     )
-        .execute(&pool)
+        .execute(&*DB_POOL)
         .await
         .unwrap();
 
+    // AI 呼び出し
     let adjusted_prompt = json!({
         "model": "qwen2.5-7b-instruct",
         "messages": [
             {
                 "role": "system",
-                "content": "あなたは落ち着いた、共感力の高い訪問看護ステーションの看護師アシスタントです。ユーザーの気持ちを汲み取り、丁寧で温かい返答をします。"
+                "content": "あなたは落ち着いた、共感力の高い訪問看護ステーションの看護師アシスタントです。"
             },
             {
                 "role": "user",
@@ -53,6 +57,7 @@ pub async fn call_ai(
 
     let ai_text = ai_res["result"].as_str().unwrap_or("");
 
+    // assistant message を DB に保存
     sqlx::query!(
         r#"
         INSERT INTO chat_messages (session_id, role, content)
@@ -62,7 +67,7 @@ pub async fn call_ai(
         "assistant",
         ai_text
     )
-        .execute(&pool)
+        .execute(&*DB_POOL)
         .await
         .unwrap();
 
@@ -73,10 +78,11 @@ pub async fn call_ai(
 }
 
 pub async fn get_history(
-    State(pool): State<PgPool>,
     Path(session_id): Path<String>
 ) -> Json<serde_json::Value> {
+
     let session_id = Uuid::parse_str(&session_id).unwrap();
+
     let rows = sqlx::query!(
         r#"
         SELECT role, content, created_at
@@ -86,7 +92,7 @@ pub async fn get_history(
         "#,
         session_id
     )
-        .fetch_all(&pool)
+        .fetch_all(&*DB_POOL)
         .await
         .unwrap();
 
@@ -101,8 +107,7 @@ pub async fn get_history(
     Json(json!({ "messages": messages }))
 }
 
-
-pub fn routes() -> Router<PgPool> {
+pub fn routes() -> Router {
     Router::new()
         .route("/infer", post(call_ai))
         .route("/history/:session_id", get(get_history))

@@ -971,6 +971,7 @@ dependencies = [
  "chrono",
  "dotenvy",
  "mongodb",
+ "once_cell",
  "redis",
  "reqwest",
  "serde",

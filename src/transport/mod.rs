@@ -7,9 +7,9 @@ pub mod dispatch;
 pub mod drivers;
 pub mod loads;
 pub mod routes;
-use sqlx::PgPool;
 
-pub fn routes() -> Router<PgPool> {
+
+pub fn routes() -> Router {
     Router::new()
         .route("/attendance", get(attendance::get_attendance))
         .route("/billing", get(billing::get_billing))

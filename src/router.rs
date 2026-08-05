@@ -6,7 +6,6 @@ use axum::{
 use tower_http::cors::{CorsLayer, Any};
 use tower_http::services::ServeDir;
 use crate::{auth, chat, sales, service, transport, backoffice, ai};
-use sqlx::PgPool;
 use crate::notify::ws::ws_handler as notify_ws_handler;
 use crate::chat::chat::{ AppConfig};
 use crate::handlers::audio::audio_route;
@@ -19,13 +18,14 @@ pub async fn spa_fallback() -> Html<String> {
 }
 
 
-pub fn create_app(cfg:AppConfig) -> Router<PgPool> {
+pub fn create_app(cfg:AppConfig) -> Router {
+
     let cors = CorsLayer::new()
         .allow_origin(Any)
         .allow_methods(Any)
         .allow_headers(Any);
 
-    Router::<PgPool>::new()
+    Router::new()
         .nest("/api/auth", auth::routes())
         .nest("/api/chat", chat::routes(cfg))
         .nest("/api/sales", sales::routes())

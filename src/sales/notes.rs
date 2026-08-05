@@ -1,9 +1,9 @@
-use axum::{Json, extract::State};
+use axum::Json;
 use serde::{Deserialize, Serialize};
 use serde_json::json;
-use sqlx::PgPool;
 use sqlx::Row;
 use sqlx::types::chrono::NaiveDateTime;
+use crate::db::DB_POOL;
 
 #[derive(Deserialize)]
 pub struct NewSalesNote {
@@ -26,10 +26,7 @@ pub struct Note {
     pub next_action: Option<String>,
 }
 
-pub async fn create_note(
-    State(pool): State<PgPool>,
-    Json(payload): Json<NewSalesNote>,
-) -> Json<serde_json::Value> {
+pub async fn create_note(Json(payload): Json<NewSalesNote>) -> Json<serde_json::Value> {
     let row = sqlx::query(
         r#"
         INSERT INTO sales_notes
@@ -44,7 +41,7 @@ pub async fn create_note(
         .bind(payload.customer_id)
         .bind(payload.project_id)
         .bind(payload.next_action.clone())
-        .fetch_one(&pool)
+        .fetch_one(&*DB_POOL)
         .await
         .expect("Failed to insert sales note");
 
@@ -63,8 +60,7 @@ pub async fn create_note(
     }))
 }
 
-
-pub async fn get_notes(State(pool): State<PgPool>) -> Json<Vec<Note>> {
+pub async fn get_notes() -> Json<Vec<Note>> {
     let rows = sqlx::query(
         r#"
         SELECT id, user_id, title, content, customer_id, project_id, next_action
@@ -72,7 +68,7 @@ pub async fn get_notes(State(pool): State<PgPool>) -> Json<Vec<Note>> {
         ORDER BY id DESC
         "#
     )
-        .fetch_all(&pool)
+        .fetch_all(&*DB_POOL)
         .await
         .unwrap();
 

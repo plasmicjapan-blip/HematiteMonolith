@@ -2,10 +2,8 @@ use axum::{
     extract::ws::{WebSocketUpgrade, Message},
     response::IntoResponse,
     Router,
-    routing::get,
+    routing::{get, post},
 };
-use axum::routing::post;
-use sqlx::PgPool;
 use crate::ai::ai::call_ai;
 
 pub struct AppConfig {
@@ -13,7 +11,7 @@ pub struct AppConfig {
     pub ws_enabled: bool,
 }
 
-pub fn routes(cfg: AppConfig) -> Router<PgPool> {
+pub fn routes(cfg: AppConfig) -> Router {
     let mut router = Router::new();
 
     if cfg.ws_enabled {
