@@ -87,3 +87,9 @@ source ~/.bashrc
     //         .await
     //         .expect("Failed to write to Redis");
     // }
+
+
+cargo install sqlx-cli
+
+$env:DATABASE_URL=""
+cargo sqlx prepare
