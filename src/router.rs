@@ -10,13 +10,11 @@ use crate::notify::ws::ws_handler as notify_ws_handler;
 use crate::chat::chat::{ AppConfig};
 use crate::handlers::audio::audio_route;
 
-
 pub async fn spa_fallback() -> Html<String> {
     Html(std::fs::read_to_string(
-        "/mnt/c/Users/jemes/RustroverProjects/HematiteMonolith/front/dist/index.html"
+        "/front/dist/index.html"
     ).unwrap())
 }
-
 
 pub fn create_app(cfg:AppConfig) -> Router {
 
@@ -36,7 +34,7 @@ pub fn create_app(cfg:AppConfig) -> Router {
         .route("/api/vosk/audio", post(audio_route))
         .route("/api/notify/ws", get(notify_ws_handler))
         .layer(cors)
-        .nest_service("/assets", ServeDir::new("/mnt/c/Users/jemes/RustroverProjects/HematiteMonolith/front/dist/assets"))
+        .nest_service("/assets", ServeDir::new("/front/dist/assets"))
         // .nest_service("/", ServeDir::new("front/public"))
         .route("/app", get(spa_fallback))
         .route("/app/*path", get(spa_fallback))

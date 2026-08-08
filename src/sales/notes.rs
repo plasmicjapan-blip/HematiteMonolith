@@ -27,6 +27,9 @@ pub struct Note {
 }
 
 pub async fn create_note(Json(payload): Json<NewSalesNote>) -> Json<serde_json::Value> {
+    // DB_POOL を正しく取り出す
+    let pool = DB_POOL.get().expect("DB not initialized").clone();
+
     let row = sqlx::query(
         r#"
         INSERT INTO sales_notes
@@ -41,7 +44,7 @@ pub async fn create_note(Json(payload): Json<NewSalesNote>) -> Json<serde_json::
         .bind(payload.customer_id)
         .bind(payload.project_id)
         .bind(payload.next_action.clone())
-        .fetch_one(&*DB_POOL)
+        .fetch_one(&pool)
         .await
         .expect("Failed to insert sales note");
 
@@ -61,6 +64,9 @@ pub async fn create_note(Json(payload): Json<NewSalesNote>) -> Json<serde_json::
 }
 
 pub async fn get_notes() -> Json<Vec<Note>> {
+    // DB_POOL を正しく取り出す
+    let pool = DB_POOL.get().expect("DB not initialized").clone();
+
     let rows = sqlx::query(
         r#"
         SELECT id, user_id, title, content, customer_id, project_id, next_action
@@ -68,7 +74,7 @@ pub async fn get_notes() -> Json<Vec<Note>> {
         ORDER BY id DESC
         "#
     )
-        .fetch_all(&*DB_POOL)
+        .fetch_all(&pool)
         .await
         .unwrap();
 
