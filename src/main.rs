@@ -38,12 +38,8 @@ async fn main() {
     // メインアプリ（WebSocket, 認証, etc）
     let app_main = router::create_app(cfg);
 
-    // AI API ルート
-    let app_ai = ai::ai::routes();
-
     // ルーター統合
     let app = Router::new()
-        .nest("/ai", app_ai)
         .merge(app_main);
 
     // ポート
