@@ -1,8 +1,5 @@
-pub mod chat;
+pub mod models;
+pub mod handlers;
+pub mod routes;
 
-use axum::Router;
-use crate::chat::chat::AppConfig;
-
-pub fn routes(cfg:AppConfig) -> Router {
-    chat::routes(cfg)
-}
+pub use routes::routes;

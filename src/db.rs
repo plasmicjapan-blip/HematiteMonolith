@@ -1,16 +1,18 @@
+use mongodb::{Client, options::ClientOptions};
 use once_cell::sync::OnceCell;
-use sqlx::{PgPool, postgres::PgPoolOptions};
 
-pub static DB_POOL: OnceCell<PgPool> = OnceCell::new();
+pub static DB: OnceCell<Client> = OnceCell::new();
 
 pub async fn init_db() {
-    let url = std::env::var("DATABASE_URL").expect("DATABASE_URL not set");
+    let uri = std::env::var("MONGO_URI")
+        .unwrap_or("mongodb://root:root@localhost:27017".to_string());
 
-    let pool = PgPoolOptions::new()
-        .max_connections(5)
-        .connect(&url)
-        .await
-        .expect("Failed to connect DB");
+    let options = ClientOptions::parse(&uri).await.unwrap();
+    let client = Client::with_options(options).unwrap();
 
-    DB_POOL.set(pool).ok();
+    DB.set(client).ok();
+}
+
+pub fn get_db() -> Client {
+    DB.get().unwrap().clone()
 }

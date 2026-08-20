@@ -24,6 +24,17 @@ services:
       - appnet
     restart: unless-stopped
 
+  mongo:
+    image: mongo:7
+    container_name: hematite-mongo
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: root
+      MONGO_INITDB_ROOT_PASSWORD: root
+    ports:
+      - "27017:27017"
+    networks:
+      - appnet
+    restart: unless-stopped
 
 networks:
   appnet:
